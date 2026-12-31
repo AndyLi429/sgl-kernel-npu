@@ -275,10 +275,10 @@ def _check(
     assert vocab_start % 4 == 0, vocab_start
     if logits_out is not None:
         assert logits_out.dtype == step_dtype and logits_out.stride(1) == 1
-        if gather is None:
+        if gather_logits is None:
             assert logits_out.shape == base_logits.shape
         else:
-            assert gather_logits is not None
+            assert gather is not None
             assert logits_out.shape[0] == base_logits.shape[0]
 
 
@@ -327,7 +327,7 @@ def markov_sample_step_triton(
     if exp_noise is not None:
         noise_shape = (
             logits_out.shape
-            if gather is not None and logits_out is not None
+            if gather_logits is not None and logits_out is not None
             else base_logits.shape
         )
         assert exp_noise.shape == noise_shape
@@ -344,7 +344,7 @@ def markov_sample_step_triton(
         has_sampled_rows=has_sampled_rows,
         exp_noise=exp_noise,
     )
-    if gather is not None and logits_out is not None:
+    if gather_logits is not None and logits_out is not None:
         local = torch.empty(
             base_logits.shape, device=base_logits.device, dtype=step_dtype
         )
